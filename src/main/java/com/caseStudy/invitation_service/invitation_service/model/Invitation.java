@@ -8,6 +8,9 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
+@Table(
+        name = "invitations"
+)
 public class Invitation extends AuditBase {
 
     @Id

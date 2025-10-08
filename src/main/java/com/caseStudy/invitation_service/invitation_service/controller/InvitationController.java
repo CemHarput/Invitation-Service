@@ -4,6 +4,7 @@ package com.caseStudy.invitation_service.invitation_service.controller;
 import com.caseStudy.invitation_service.invitation_service.dto.InvitationDTO;
 import com.caseStudy.invitation_service.invitation_service.dto.PageResponse;
 import com.caseStudy.invitation_service.invitation_service.service.InvitationService;
+import io.swagger.v3.oas.annotations.Parameter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -31,8 +32,13 @@ public class InvitationController {
 
     // --- Accept / Reject / Cancel (204 No Content) ---
     @PostMapping("/{id}/accept")
-    public ResponseEntity<Void> accept(@PathVariable UUID id,
-                                       @RequestHeader(value = "X-Acting-User", required = false) UUID actingUser) {
+    public ResponseEntity<Void> accept(@PathVariable UUID id, @Parameter(
+            name = "User Id Field",
+            description = "The user performing this action (UUID). Used for auditing.",
+            required = true,
+            example = "7c804943-b6b6-4ee4-8816-c5f526d9e03f"
+    )
+    @RequestHeader(value = "X-Acting-User") UUID actingUser) {
         invitationService.accept(id, actingUser);
         return ResponseEntity.noContent().build();
     }

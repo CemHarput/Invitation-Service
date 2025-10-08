@@ -17,7 +17,6 @@ public interface InvitationRepository extends JpaRepository<Invitation, UUID> {
 
     Page<Invitation> findAllByOrganizationId(UUID orgId, Pageable p);
     Page<Invitation> findAllByUserId(UUID userId, Pageable p);
-    // 7 günden eski PENDING → EXPIRED (scheduler çağırır)
     @Modifying
     @Query("""
     UPDATE Invitation i

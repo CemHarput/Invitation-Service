@@ -2,10 +2,7 @@ package com.caseStudy.invitation_service.invitation_service.client;
 
 import com.caseStudy.invitation_service.invitation_service.dto.OrganizationDTO;
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
@@ -15,5 +12,5 @@ public interface OrganizationClient {
     OrganizationDTO getOrg(@PathVariable("id") UUID id);
 
     @PostMapping("/api/organizations/{orgId}/members")
-    void addMember(@PathVariable UUID orgId, @RequestBody UUID userId);
+    void addMember(@PathVariable UUID orgId, @RequestHeader("X-Acting-User") UUID userId);
 }

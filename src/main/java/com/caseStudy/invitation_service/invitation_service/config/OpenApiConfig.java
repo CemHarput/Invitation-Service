@@ -19,8 +19,8 @@ public class OpenApiConfig {
     public OpenAPI userServiceOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Organization Service API")
-                        .description("Case study for Organization Service's Endpoints")
+                        .title("Invitation Service API")
+                        .description("Case study for Invitation Service's Endpoints")
                         .version("v1"))
                 .externalDocs(new ExternalDocumentation()
                         .description("API Docs")
