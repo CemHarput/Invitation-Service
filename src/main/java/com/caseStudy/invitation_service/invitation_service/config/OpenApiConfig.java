@@ -32,7 +32,7 @@ public class OpenApiConfig {
         return openApi -> {
             Parameter xUserId = new Parameter()
                     .in(ParameterIn.HEADER.toString())
-                    .name("X-User-Id")
+                    .name("X-Acting-User")
                     .description("Acting invitation id (UUID) – for auditing")
                     .required(true)
                     .schema(new StringSchema().format("uuid")

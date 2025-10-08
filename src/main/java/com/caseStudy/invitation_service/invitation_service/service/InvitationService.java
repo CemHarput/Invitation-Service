@@ -51,7 +51,7 @@ public class InvitationService {
 
     private void ensureOrgExists(UUID orgId) {
         try {
-            orgClient.getOrg(orgId);
+            orgClient.getOrganizationById(orgId);
         } catch (feign.FeignException.NotFound nf) {
             throw new InvitationNotFoundException("Organization not found: " + orgId);
         } catch (feign.FeignException e) {
@@ -94,12 +94,12 @@ public class InvitationService {
             throw new PendingInvitationExistsException();
         }
     }
-    public void accept(UUID invitationId,UUID actingUserId) {
+    public void accept(UUID invitationId,UUID userId,UUID actingUser) {
         log.debug("Invite's accept process started, invitation id: {}",invitationId);
         Invitation inv = invitationRepository.findById(invitationId)
                 .orElseThrow(InvitationNotFoundException::new);
 
-        if (!inv.getUserId().equals(actingUserId)) {
+        if (!actingUser.equals(userId)) {
             throw new InvitationAccessDeniedException("Only the invited user can accept this invitation.");
         }
 
@@ -108,23 +108,20 @@ public class InvitationService {
         }
 
         inv.setStatus(InviteStatus.ACCEPTED);
+        addMemberToOrganization(inv.getOrganizationId(),userId,actingUser);
         invitationRepository.save(inv);
-
-
-        addMemberToOrganization(inv.getOrganizationId(),actingUserId);
-
         log.debug("Invite's accept process successfully completed, invitation id: {}",invitationId);
 
 
     }
-    private void addMemberToOrganization(UUID orgId, UUID userId) {
+    private void addMemberToOrganization(UUID orgId, UUID userId,UUID actingUser) {
         try {
             ensureUserExists(userId);
             ensureOrgExists(orgId);
 
 
 
-            orgClient.addMember(orgId, userId);
+            orgClient.addMember(orgId, userId,actingUser);
             log.debug("Organization member add succeeded for org={}, user={}", orgId, userId);
         } catch (feign.FeignException e) {
             if (e.status() == 409) {
@@ -190,6 +187,14 @@ public class InvitationService {
     public int expireOldPending() {
         Instant threshold = Instant.now().minus(7, ChronoUnit.DAYS);
         return invitationRepository.bulkExpireOld(threshold);
+    }
+
+    @Transactional(readOnly = true)
+    public InvitationDTO getByID(UUID id)  {
+        log.debug("Fetching invitation by id: {}", id);
+        Invitation u = invitationRepository.findById(id)
+                .orElseThrow(() -> new InvitationNotFoundException("Invitation not found"));
+        return InvitationDTO.convertFromInvitation(u);
     }
 
 }

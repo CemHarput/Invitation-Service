@@ -32,14 +32,8 @@ public class InvitationController {
 
     // --- Accept / Reject / Cancel (204 No Content) ---
     @PostMapping("/{id}/accept")
-    public ResponseEntity<Void> accept(@PathVariable UUID id, @Parameter(
-            name = "User Id Field",
-            description = "The user performing this action (UUID). Used for auditing.",
-            required = true,
-            example = "7c804943-b6b6-4ee4-8816-c5f526d9e03f"
-    )
-    @RequestHeader(value = "X-Acting-User") UUID actingUser) {
-        invitationService.accept(id, actingUser);
+    public ResponseEntity<Void> accept(@PathVariable UUID id,@RequestParam(required = true) UUID userId,@RequestHeader("X-Acting-User") UUID actingUser) {
+        invitationService.accept(id, userId,actingUser);
         return ResponseEntity.noContent().build();
     }
 
@@ -69,7 +63,9 @@ public class InvitationController {
         return ResponseEntity.ok(response);
     }
     @GetMapping("/{id}")
-    public InvitationDTO get(@PathVariable UUID id) {
-        throw new UnsupportedOperationException("Not implemented");
+    public ResponseEntity<InvitationDTO> get(@PathVariable UUID id) {
+        InvitationDTO invitationDTO=invitationService.getByID(id);
+        return ResponseEntity.ok(invitationDTO);
+
     }
 }
