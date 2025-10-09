@@ -94,12 +94,12 @@ public class InvitationService {
             throw new PendingInvitationExistsException();
         }
     }
-    public void accept(UUID invitationId,UUID userId,UUID actingUser) {
+    public void accept(UUID invitationId,UUID userId) {
         log.debug("Invite's accept process started, invitation id: {}",invitationId);
         Invitation inv = invitationRepository.findById(invitationId)
                 .orElseThrow(InvitationNotFoundException::new);
 
-        if (!actingUser.equals(userId)) {
+        if (!inv.getUserId().equals(userId)) {
             throw new InvitationAccessDeniedException("Only the invited user can accept this invitation.");
         }
 
@@ -108,20 +108,17 @@ public class InvitationService {
         }
 
         inv.setStatus(InviteStatus.ACCEPTED);
-        addMemberToOrganization(inv.getOrganizationId(),userId,actingUser);
+        addMemberToOrganization(inv.getOrganizationId(),userId);
         invitationRepository.save(inv);
         log.debug("Invite's accept process successfully completed, invitation id: {}",invitationId);
 
 
     }
-    private void addMemberToOrganization(UUID orgId, UUID userId,UUID actingUser) {
+    private void addMemberToOrganization(UUID orgId, UUID userId) {
         try {
             ensureUserExists(userId);
             ensureOrgExists(orgId);
-
-
-
-            orgClient.addMember(orgId, userId,actingUser);
+            orgClient.addMember(orgId, userId,userId);
             log.debug("Organization member add succeeded for org={}, user={}", orgId, userId);
         } catch (feign.FeignException e) {
             if (e.status() == 409) {
@@ -133,16 +130,10 @@ public class InvitationService {
             throw new InvitationInvalidStateException("Organization membership could not be created.");
         }
     }
-
-    public void reject(UUID invitationId,UUID actingUserId) {
+    public void reject(UUID invitationId) {
         log.debug("Reject's accept process started, invitation id: {}",invitationId);
         Invitation inv = invitationRepository.findById(invitationId)
                 .orElseThrow(InvitationNotFoundException::new);
-
-        if (!inv.getUserId().equals(actingUserId)) {
-            throw new InvitationAccessDeniedException("Only the user itself can reject his/him invitation!");
-        }
-
 
         if (inv.getStatus() != InviteStatus.PENDING) {
             throw new InvitationInvalidStateException("Only PENDING invitations can be rejected.");
@@ -168,6 +159,18 @@ public class InvitationService {
         );
 
 
+    }
+    @Transactional(readOnly = true)
+    public PageResponse<InvitationDTO> listByOrgAndUser(UUID orgId,UUID userId, Pageable p) {
+        var page = invitationRepository.findAllByOrganizationIdAndUserId(orgId, userId, p)
+                .map(InvitationDTO::convertFromInvitation);
+        return PageResponse.of(
+                page.getContent(),
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages()
+        );
     }
 
     @Transactional(readOnly = true)

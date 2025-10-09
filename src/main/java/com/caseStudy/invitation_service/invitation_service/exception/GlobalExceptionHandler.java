@@ -110,4 +110,18 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(error);
     }
 
+    @ExceptionHandler(MissingParameterException.class)
+    public ResponseEntity<ErrorResponse> handleServiceDownState(MissingParameterException e,
+                                                                HttpServletRequest request) {
+        log.warn("MissingParameterException at {}: {}", request.getRequestURI(), e.getMessage());
+        ErrorResponse error = new ErrorResponse(
+                "MISSING_PARAMETER_EXCEPTION",
+                e.getMessage(),
+                request.getRequestURI(),
+                Instant.now()
+        );
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    }
+
+
 }

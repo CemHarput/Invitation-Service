@@ -17,6 +17,7 @@ public interface InvitationRepository extends JpaRepository<Invitation, UUID> {
 
     Page<Invitation> findAllByOrganizationId(UUID orgId, Pageable p);
     Page<Invitation> findAllByUserId(UUID userId, Pageable p);
+    Page<Invitation> findAllByOrganizationIdAndUserId(UUID orgId,UUID userId, Pageable p);
     @Modifying
     @Query("""
     UPDATE Invitation i
