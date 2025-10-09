@@ -46,8 +46,6 @@ public class InvitationController {
         invitationService.reject(id);
         return ResponseEntity.noContent().build();
     }
-
-    // --- List (by org OR by user) ---
     @GetMapping
     public ResponseEntity<PageResponse<InvitationDTO>> list(
             @RequestParam(required = false) UUID orgId,
