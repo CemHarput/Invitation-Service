@@ -21,6 +21,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
 import static com.caseStudy.invitation_service.invitation_service.enums.InviteStatus.*;
+import static java.time.temporal.ChronoUnit.DAYS;
 
 @Service
 @Transactional
@@ -74,7 +75,7 @@ public class InvitationService {
                         case PENDING ->  throw new PendingInvitationExistsException();
                         case REJECTED -> throw new ReinviteNotAllowedException();
                         case ACCEPTED -> throw new InvitationInvalidStateException("User is already a member (last invitation accepted).");
-                        default -> {} // EXPIRED/CANCELED => devam
+                        default -> {}
                     }
                 });
 
@@ -88,7 +89,6 @@ public class InvitationService {
             return InvitationDTO.convertFromInvitation(invitationRepository.save(inv));
 
         } catch (DataIntegrityViolationException ex) {
-            // partial unique index yakalarsa
             log.error("Invite process failed completed, request details: {}",req);
             log.error("Error detail:",ex.fillInStackTrace());
             throw new PendingInvitationExistsException();
@@ -98,6 +98,14 @@ public class InvitationService {
         log.debug("Invite's accept process started, invitation id: {}",invitationId);
         Invitation inv = invitationRepository.findById(invitationId)
                 .orElseThrow(InvitationNotFoundException::new);
+
+        if (inv.getStatus() == PENDING && inv.getCreatedAt().isBefore(Instant.now().minus(7, DAYS))) {
+            inv.setStatus(EXPIRED);
+            inv.setUpdatedAt(Instant.now());
+            invitationRepository.save(inv);
+            throw new InvitationExpiredException("Invitation expired!");
+        }
+
 
         if (!inv.getUserId().equals(userId)) {
             throw new InvitationAccessDeniedException("Only the invited user can accept this invitation.");
@@ -188,7 +196,7 @@ public class InvitationService {
         );
     }
     public int expireOldPending() {
-        Instant threshold = Instant.now().minus(7, ChronoUnit.DAYS);
+        Instant threshold = Instant.now().minus(7, DAYS);
         return invitationRepository.bulkExpireOld(threshold);
     }
 
