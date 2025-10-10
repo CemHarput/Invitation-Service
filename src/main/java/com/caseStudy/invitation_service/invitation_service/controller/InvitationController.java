@@ -42,8 +42,8 @@ public class InvitationController {
             summary = "Accept an invitation",
             description = "Accepts the invitation identified by ID. Caller must provide the userId of the invitee."
     )
-    public ResponseEntity<Void> accept(@PathVariable UUID id,@RequestParam UUID userId) {
-        invitationService.accept(id, userId);
+    public ResponseEntity<Void> accept(@PathVariable UUID id,@RequestHeader("X-Acting-User") UUID actingUserId) {
+        invitationService.accept(id, actingUserId);
         return ResponseEntity.noContent().build();
     }
 
